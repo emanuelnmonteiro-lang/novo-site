@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>CEC Chat Full</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0b141a;
+}
+
+/* LOGIN */
+#authScreen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#authScreen input {
+  margin: 5px;
+  padding: 12px;
+  width: 250px;
+  border-radius: 8px;
+  border: none;
+}
+
+#authScreen button {
+  padding: 12px;
+  width: 260px;
+  margin: 5px;
+  background: #25d366;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* APP */
+#app {
+  display: none;
+  height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 280px;
+  background: #111b21;
+  color: white;
+  padding: 10px;
+}
+
+/* CHAT */
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#chatHeader {
+  background: #202c33;
+  padding: 15px;
+  color: white;
+}
+
+/* MENSAGENS */
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.me { text-align: right; }
+.other { text-align: left; }
+
+.bubble {
+  display: inline-block;
+  padding: 10px;
+  border-radius: 10px;
+  margin: 5px;
+  max-width: 60%;
+}
+
+.me .bubble {
+  background: #005c4b;
+  color: white;
+}
+
+.other .bubble {
+  background: #202c33;
+  color: white;
+}
+
+.imgMsg {
+  max-width: 200px;
+  border-radius: 10px;
+}
+
+/* INPUT */
+.send-box {
+  display: flex;
+  padding: 10px;
+  background: #202c33;
+}
+
+.send-box input {
+  margin-right: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="authScreen">
+  <h1>💬 CEC Chat</h1>
+
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Senha">
+
+  <button onclick="login()">Entrar</button>
+  <button onclick="register()">Cadastrar</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <p id="userEmail"></p>
+    <button onclick="logout()">Sair</button>
+
+    <input id="newChatUser" placeholder="Email do contato">
+    <button onclick="startChat()">Nova conversa</button>
+  </aside>
+
+  <main class="chat">
+    <header id="chatHeader">Nenhuma conversa</header>
+
+    <div id="messages"></div>
+    <div id="typing"></div>
+
+    <div class="send-box">
+      <input id="msgInput" placeholder="Mensagem"
+      onkeypress="if(event.key==='Enter') sendMessage()">
+
+      <input type="file" id="imgInput">
+
+      <button onclick="sendMessage()">➤</button>
+      <button onclick="sendImage()">📸</button>
+    </div>
+  </main>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import {
+  getFirestore, collection, addDoc, query,
+  where, orderBy, onSnapshot, updateDoc, doc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+import {
+  getStorage, ref, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+// 🔑 COLOQUE SUA CONFIG AQUI
+const firebaseConfig = {
+  apiKey: "SUA_KEY",
+  authDomain: "SEU_DOMINIO",
+  projectId: "SEU_PROJETO",
+  storageBucket: "SEU_BUCKET"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+let user = null;
+let currentChat = null;
+
+// 🔥 FUNÇÕES NO WINDOW (AGORA FUNCIONA)
+window.login = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, email.value, password.value);
+  } catch (e) {
+    alert("Erro: " + e.message);
+  }
+};
+
+window.register = async () => {
+  try {
+    await createUserWithEmailAndPassword(auth, email.value, password.value);
+    alert("Cadastro feito!");
+  } catch (e) {
+    alert("Erro: " + e.message);
+  }
+};
+
+window.logout = () => signOut(auth);
+
+// LOGIN STATE
+onAuthStateChanged(auth, (u) => {
+  if (u) {
+    user = u;
+    userEmail.innerText = u.email;
+
+    authScreen.style.display = "none";
+    app.style.display = "flex";
+
+  } else {
+    authScreen.style.display = "flex";
+    app.style.display = "none";
+  }
+});
+
+// CHAT
+window.startChat = () => {
+  const other = newChatUser.value;
+  if (!other) return;
+
+  currentChat = [user.email, other].sort().join("_");
+  loadMessages();
+};
+
+window.sendMessage = async () => {
+  if (!msgInput.value || !currentChat) return;
+
+  await addDoc(collection(db, "messages"), {
+    chat: currentChat,
+    user: user.email,
+    text: msgInput.value,
+    time: Date.now()
+  });
+
+  msgInput.value = "";
+};
+
+window.sendImage = async () => {
+  const file = imgInput.files[0];
+  if (!file) return;
+
+  const storageRef = ref(storage, "images/" + Date.now());
+  await uploadBytes(storageRef, file);
+
+  const url = await getDownloadURL(storageRef);
+
+  await addDoc(collection(db, "messages"), {
+    chat: currentChat,
+    user: user.email,
+    image: url,
+    time: Date.now()
+  });
+};
+
+// LOAD
+function loadMessages() {
+  const q = query(
+    collection(db, "messages"),
+    where("chat", "==", currentChat),
+    orderBy("time")
+  );
+
+  onSnapshot(q, (snapshot) => {
+    messages.innerHTML = "";
+
+    snapshot.forEach(doc => {
+      const msg = doc.data();
+
+      const div = document.createElement("div");
+      div.className = msg.user === user.email ? "me" : "other";
+
+      if (msg.text) {
+        div.innerHTML = `<div class="bubble">${msg.text}</div>`;
+      }
+
+      if (msg.image) {
+        div.innerHTML = `<img src="${msg.image}" class="imgMsg">`;
+      }
+
+      messages.appendChild(div);
+    });
+
+    messages.scrollTop = messages.scrollHeight;
+  });
+
+  chatHeader.innerText = currentChat;
+}
+
+</script>
+
+</body>
+</html>

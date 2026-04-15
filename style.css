@@ -1,0 +1,229 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0b141a;
+  }
+  
+  /* AUTH */
+  #authScreen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  #authScreen input {
+    margin: 5px;
+    padding: 12px;
+    width: 250px;
+    border-radius: 8px;
+    border: none;
+  }
+  
+  #authScreen button {
+    padding: 12px;
+    width: 260px;
+    margin: 5px;
+    border: none;
+    background: #25d366;
+    color: white;
+    border-radius: 8px;
+  }
+  
+  /* APP */
+  #app {
+    display: flex;
+    height: 100vh;
+  }
+  
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    background: #111b21;
+    padding: 10px;
+    color: white;
+  }
+  
+  .user-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  
+  /* CHAT */
+  .chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  #chatHeader {
+    background: #202c33;
+    padding: 15px;
+    color: white;
+  }
+  
+  /* MENSAGENS */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  
+  .me {
+    text-align: right;
+  }
+  
+  .other {
+    text-align: left;
+  }
+  
+  .bubble {
+    display: inline-block;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    max-width: 60%;
+  }
+  
+  .me .bubble {
+    background: #005c4b;
+    color: white;
+  }
+  
+  .other .bubble {
+    background: #202c33;
+    color: white;
+  }
+  
+  /* INPUT */
+  .send-box {
+    display: flex;
+    padding: 10px;
+    background: #202c33;
+  }
+  
+  .send-box input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+  }
+  
+  .send-box button {
+    margin-left: 10px;
+    background: #25d366;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 50%;
+    color: white;
+  }
+  body {
+    margin: 0;
+    font-family: Arial;
+    background: #0b141a;
+  }
+  
+  /* LOGIN */
+  #authScreen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  #authScreen input {
+    margin: 5px;
+    padding: 12px;
+    width: 250px;
+    border-radius: 8px;
+    border: none;
+  }
+  
+  #authScreen button {
+    padding: 12px;
+    width: 260px;
+    margin: 5px;
+    background: #25d366;
+    color: white;
+    border: none;
+    border-radius: 8px;
+  }
+  
+  /* APP */
+  #app {
+    display: flex;
+    height: 100vh;
+  }
+  
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    background: #111b21;
+    color: white;
+    padding: 10px;
+  }
+  
+  /* CHAT */
+  .chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  #chatHeader {
+    background: #202c33;
+    padding: 15px;
+    color: white;
+  }
+  
+  /* MENSAGENS */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  
+  .me {
+    text-align: right;
+  }
+  
+  .other {
+    text-align: left;
+  }
+  
+  .bubble {
+    display: inline-block;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 5px;
+    max-width: 60%;
+  }
+  
+  .me .bubble {
+    background: #005c4b;
+    color: white;
+  }
+  
+  .other .bubble {
+    background: #202c33;
+    color: white;
+  }
+  
+  .imgMsg {
+    max-width: 200px;
+    border-radius: 10px;
+  }
+  
+  /* INPUT */
+  .send-box {
+    display: flex;
+    padding: 10px;
+    background: #202c33;
+  }
+  
+  .send-box input {
+    margin-right: 5px;
+  }
